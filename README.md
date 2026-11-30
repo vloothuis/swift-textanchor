@@ -33,6 +33,9 @@ Then add a library to your target. There are two:
 - `QuoteFind` finds text that a reader selected in rendered Markdown, and
   splits a range into highlight segments. It uses
   [swift-markdown](https://github.com/swiftlang/swift-markdown).
+- `TextAnchorBundle` reads and writes review bundles: a Markdown document
+  with its comment threads in one `.mdreview` file. It depends only on
+  `TextAnchor`.
 
 ## Create and resolve an anchor
 
@@ -150,7 +153,45 @@ for segment in doc.segments(range) {
 Segments leave out block markup, such as `## ` and `- [ ] `. They keep
 emphasis, links and code spans whole.
 
-## Compatibility with the Go library
+## Review bundles
+
+A review bundle is a zip file with the extension `.mdreview`. It holds three
+entries:
+
+- `manifest.json` names the format and its version.
+- `document.md` is the Markdown text.
+- `comments.json` holds the comments. Each comment that starts a thread has an
+  anchor. Replies point at their thread.
+
+```swift
+import TextAnchorBundle
+
+var bundle = ReviewBundle(document: markdown)
+let thread = try bundle.addComment(utf8Range: range, author: "Ada", body: "Why?")
+try bundle.addReply(to: thread.id, author: "Grace", body: "Because.")
+try bundle.write(to: url)
+
+let theirs = try ReviewBundle(contentsOf: otherURL)
+let result = try bundle.merge(theirs)
+```
+
+`setDocument(_:)` replaces the text and moves each anchor to its new place. A
+comment whose text is gone stays in the bundle; its `Relocation` says it is
+orphaned.
+
+`merge(_:)` joins two copies of a bundle. A deleted comment stays deleted. For
+other comments, the copy with the later change wins.
+
+The reader treats every bundle as untrusted. It limits the number of entries,
+the size of each file, the number of comments and the length of each field.
+It rejects encrypted entries, overlapping entries and duplicate names. Entries
+it does not know are kept and written back unchanged.
+
+The zip and deflate code is part of this package, so it builds on Linux
+without extra libraries. On Linux, the writer stores entries without
+compression.
+
+
 
 The JSON has the same keys as the Go library: `quote`, `prefix`, `suffix`,
 `containing_sentence`, `heading_context` and `paragraph_index`. Anchors made by
@@ -159,6 +200,10 @@ one library resolve in the other.
 The tests compare this package with the Go library on a fixed set of
 documents. `Scripts/parity` holds the Go program that writes those results.
 To update them, run `go run .` in that folder.
+
+`Scripts/bundle-fixtures` does the same for review bundles. It writes bundles
+and JSON test cases with the Go library, and it reads `swift.mdreview`, which
+this package writes when you run the tests with `WRITE_FIXTURES=1`.
 
 A few results differ on purpose:
 
@@ -172,6 +217,14 @@ A few results differ on purpose:
 - The Go library parses Markdown with goldmark. This package uses cmark-gfm,
   through swift-markdown. They differ in a few rare cases, such as an escaped
   `|` in a table cell.
+
+For review bundles, two results differ:
+
+- The Go library matches JSON keys without regard to case. This package
+  matches them exactly.
+- The Go library reads a time whose year in UTC is before 0 or after 9999,
+  such as `0000-01-01T00:00:00+00:01`, but it cannot write that time back.
+  This package rejects it when it reads the bundle.
 
 This package also guards against slow inputs. Its text search takes linear
 time on any input. When it compares a short quote with many windows, it skips

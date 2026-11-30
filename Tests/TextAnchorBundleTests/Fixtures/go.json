@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "id": "go00000000000000",
+      "parent": "",
+      "author": "Ada",
+      "created": "2026-11-27T14:02:11.5Z",
+      "updated": "",
+      "body": "First paragraph, \u003cb\u003etags\u003c/b\u003e \u0026 \"quotes\"\nnew line",
+      "resolved": false,
+      "deleted": false,
+      "quote": "The library",
+      "prefix": "# Title\n\n",
+      "suffix": " supports every platform that Go targets.\n\n## Risk",
+      "containing_sentence": "# Title\n\nThe library supports every platform that Go targets.",
+      "heading_context": "Title",
+      "paragraph_index": 0,
+      "has_anchor": true
+    },
+    {
+      "id": "go00000000000001",
+      "parent": "go00000000000000",
+      "author": "Grace 🙂",
+      "created": "2026-11-27T14:02:11.5Z",
+      "updated": "",
+      "body": "Yes.",
+      "resolved": false,
+      "deleted": false,
+      "quote": "",
+      "prefix": "",
+      "suffix": "",
+      "containing_sentence": "",
+      "heading_context": "",
+      "paragraph_index": -1,
+      "has_anchor": false
+    },
+    {
+      "id": "go00000000000002",
+      "parent": "",
+      "author": "Ada",
+      "created": "2026-11-27T14:02:11.5Z",
+      "updated": "2026-11-27T15:02:11.5Z",
+      "body": "Unicode",
+      "resolved": true,
+      "deleted": false,
+      "quote": "naïve 🙂",
+      "prefix": "rts every platform that Go targets.\n\n## Risks — ",
+      "suffix": "\n\nAnchors may drift.\n",
+      "containing_sentence": "## Risks — naïve 🙂\n\nAnchors may drift.",
+      "heading_context": "Risks —",
+      "paragraph_index": 2,
+      "has_anchor": true
+    },
+    {
+      "id": "go00000000000003",
+      "parent": "",
+      "author": "Ada",
+      "created": "2026-11-27T14:02:11.5Z",
+      "updated": "2026-11-27T15:02:11.5Z",
+      "body": "",
+      "resolved": false,
+      "deleted": true,
+      "quote": "",
+      "prefix": "",
+      "suffix": "",
+      "containing_sentence": "",
+      "heading_context": "",
+      "paragraph_index": -1,
+      "has_anchor": false
+    }
+  ],
+  "document": "# Title\n\nThe library supports every platform that Go targets.\n\n## Risks — naïve 🙂\n\nAnchors may drift.\n"
+}

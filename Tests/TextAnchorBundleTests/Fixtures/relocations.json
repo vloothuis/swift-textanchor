@@ -1,0 +1,174 @@
+[
+  {
+    "name": "context and rewording",
+    "document": "# Title\n\nThe library supports every platform that Go targets.\n\n## Risks — naïve 🙂\n\nAnchors may drift.\n",
+    "quotes": [
+      "supports every platform",
+      "Anchors may drift.",
+      "## Risks"
+    ],
+    "edited": "# Title\n\nToday the library supports every platform that Go targets.\n\n## Dangers — naïve 🙂\n\nAnchors might drift a bit.\n",
+    "reanchored": [
+      true,
+      false,
+      false
+    ],
+    "orphaned": [
+      false,
+      false,
+      true
+    ],
+    "after": [
+      {
+        "id": "42fc75007d9193fe",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "supports every platform",
+        "resolved": false,
+        "deleted": false,
+        "quote": "supports every platform",
+        "prefix": "# Title\n\nToday the library ",
+        "suffix": " that Go targets.\n\n## Dangers — naïve 🙂\n\nAnc",
+        "containing_sentence": "# Title\n\nToday the library supports every platform that Go targets.",
+        "heading_context": "Title",
+        "paragraph_index": 0,
+        "has_anchor": true
+      },
+      {
+        "id": "d4c60204c133318f",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "Anchors may drift.",
+        "resolved": false,
+        "deleted": false,
+        "quote": "Anchors may drift.",
+        "prefix": "tform that Go targets.\n\n## Risks — naïve 🙂\n\n",
+        "suffix": "\n",
+        "containing_sentence": "## Risks — naïve 🙂\n\nAnchors may drift.",
+        "heading_context": "Risks — naïve 🙂",
+        "paragraph_index": 0,
+        "has_anchor": true
+      },
+      {
+        "id": "8be7fc9a65be6c7b",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "## Risks",
+        "resolved": false,
+        "deleted": false,
+        "quote": "## Risks",
+        "prefix": "library supports every platform that Go targets.\n\n",
+        "suffix": " — naïve 🙂\n\nAnchors may drift.\n",
+        "containing_sentence": "## Risks — naïve 🙂\n\nAnchors may drift.",
+        "heading_context": "Title",
+        "paragraph_index": 0,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "small change",
+    "document": "# A\n\nThe quick brown fox jumps over the lazy dog every single morning.\n",
+    "quotes": [
+      "The quick brown fox jumps over the lazy dog every single morning."
+    ],
+    "edited": "# A\n\nThe quick brown fox jumps over the lazy dog every single mornings.\n",
+    "reanchored": [
+      false
+    ],
+    "orphaned": [
+      false
+    ],
+    "after": [
+      {
+        "id": "17f08d91ae265449",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "The quick brown fox jumps over the lazy dog every single morning.",
+        "resolved": false,
+        "deleted": false,
+        "quote": "The quick brown fox jumps over the lazy dog every single morning.",
+        "prefix": "# A\n\n",
+        "suffix": "\n",
+        "containing_sentence": "",
+        "heading_context": "A",
+        "paragraph_index": 0,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "moved paragraph",
+    "document": "# A\n\nFirst part here.\n\nSecond part there.\n",
+    "quotes": [
+      "Second part"
+    ],
+    "edited": "# A\n\nSecond part there.\n\nFirst part here.\n",
+    "reanchored": [
+      true
+    ],
+    "orphaned": [
+      false
+    ],
+    "after": [
+      {
+        "id": "60b08b876f994138",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "Second part",
+        "resolved": false,
+        "deleted": false,
+        "quote": "Second part",
+        "prefix": "# A\n\n",
+        "suffix": " there.\n\nFirst part here.\n",
+        "containing_sentence": "# A\n\nSecond part there.",
+        "heading_context": "A",
+        "paragraph_index": 0,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "unicode",
+    "document": "# Ünïcode\n\nÉmoji 🙂 here, and naïve text.\n",
+    "quotes": [
+      "🙂 here"
+    ],
+    "edited": "# Ünïcode\n\nNew line.\n\nÉmoji 🙂 here, and naïve text.\n",
+    "reanchored": [
+      true
+    ],
+    "orphaned": [
+      false
+    ],
+    "after": [
+      {
+        "id": "7e7cc508725e0fbb",
+        "parent": "",
+        "author": "Ada",
+        "created": "2026-11-30T07:18:59Z",
+        "updated": "",
+        "body": "🙂 here",
+        "resolved": false,
+        "deleted": false,
+        "quote": "🙂 here",
+        "prefix": "# Ünïcode\n\nNew line.\n\nÉmoji ",
+        "suffix": ", and naïve text.\n",
+        "containing_sentence": "Émoji 🙂 here, and naïve text.",
+        "heading_context": "Ünïcode",
+        "paragraph_index": 1,
+        "has_anchor": true
+      }
+    ]
+  }
+]
