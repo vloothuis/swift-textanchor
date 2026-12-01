@@ -220,8 +220,9 @@ A few results differ on purpose:
 
 For review bundles, two results differ:
 
-- The Go library matches JSON keys without regard to case. This package
-  matches them exactly.
+- The Go library matches JSON keys without regard to case, so it reads
+  `"Body"` as `body`. This package rejects a key that matches a known field
+  only that way, because Go would write it back as an unknown field.
 - The Go library reads a time whose year in UTC is before 0 or after 9999,
   such as `0000-01-01T00:00:00+00:01`, but it cannot write that time back.
   This package rejects it when it reads the bundle.

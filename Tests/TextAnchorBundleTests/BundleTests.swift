@@ -219,9 +219,11 @@ func expectError(_ want: String, _ body: () throws -> Void, sourceLocation: Sour
         let c = try add(&b, "Title", "x")
         let r = try b.addReply(to: c.id, author: "Grace", body: "y")
         let other = try add(&b, "drift", "z")
+        b.comments[0].extra.fields = [("note", Array(#""private""#.utf8))]
         b.delete(c.id)
         let dc = try #require(b.comment(id: c.id)), dr = try #require(b.comment(id: r.id))
         #expect(dc.isDeleted && dr.isDeleted && dc.body.isEmpty && dc.anchor == nil && dc.updated != nil)
+        #expect(dc.extra.isEmpty)
         #expect(b.comment(id: other.id)?.isDeleted == false)
         let got = try roundTrip(b)
         #expect(got.comments.count == 3 && got.threads.count == 1)

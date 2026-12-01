@@ -88,6 +88,12 @@ func fixture(_ name: String) throws -> Data {
         // Go reads these times, but cannot write them back.
         "year before 0": "outside the years 0 to 9999",
         "year after 9999": "outside the years 0 to 9999",
+        // Go reads these keys as the known field, but writes them back as
+        // unknown fields.
+        "upper case body": "without regard to case",
+        "long s in anchor key": "without regard to case",
+        "upper case comments": "without regard to case",
+        "upper case format": "without regard to case",
     ]
 
     @Test func readsJSONAsGoDoes() throws {
@@ -100,7 +106,8 @@ func fixture(_ name: String) throws -> Data {
             }
             if let want = Self.differences[c.name] {
                 #expect(c.error.isEmpty, "\(c.name): Go no longer reads it")
-                expectError(want) { _ = try read(zipOf(good(c.comments) + extra)) }
+                let manifestText = c.manifest.isEmpty ? manifest : c.manifest
+                expectError(want) { _ = try read(zipOf([("manifest.json", manifestText), ("document.md", doc), ("comments.json", c.comments)] + extra)) }
                 continue
             }
             let data = zipOf([("manifest.json", c.manifest.isEmpty ? manifest : c.manifest), ("document.md", "# Title\n\nThe library supports every platform that Go targets.\n\n## Risks — naïve 🙂\n\nAnchors may drift.\n"), ("comments.json", c.comments)] + extra)

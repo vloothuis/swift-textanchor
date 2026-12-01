@@ -593,6 +593,70 @@
     ]
   },
   {
+    "name": "upper case body",
+    "manifest": "",
+    "comments": "{\"comments\":[{\"id\":\"a\",\"author\":\"x\",\"created\":\"2026-01-01T00:00:00Z\",\"body\":\"b\",\"Body\":\"other\",\"anchor\":{\"quote\":\"q\"}}]}",
+    "error": "",
+    "result": [
+      {
+        "id": "a",
+        "parent": "",
+        "author": "x",
+        "created": "2026-01-01T00:00:00Z",
+        "updated": "",
+        "body": "other",
+        "resolved": false,
+        "deleted": false,
+        "quote": "q",
+        "prefix": "",
+        "suffix": "",
+        "containing_sentence": "",
+        "heading_context": "",
+        "paragraph_index": -1,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "long s in anchor key",
+    "manifest": "",
+    "comments": "{\"comments\":[{\"id\":\"a\",\"author\":\"x\",\"created\":\"2026-01-01T00:00:00Z\",\"body\":\"b\",\"anchor\":{\"quote\":\"q\",\"\\u017fuffix\":\"x\"}}]}",
+    "error": "",
+    "result": [
+      {
+        "id": "a",
+        "parent": "",
+        "author": "x",
+        "created": "2026-01-01T00:00:00Z",
+        "updated": "",
+        "body": "b",
+        "resolved": false,
+        "deleted": false,
+        "quote": "q",
+        "prefix": "",
+        "suffix": "x",
+        "containing_sentence": "",
+        "heading_context": "",
+        "paragraph_index": -1,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "upper case comments",
+    "manifest": "",
+    "comments": "{\"comments\":[],\"Comments\":[]}",
+    "error": "",
+    "result": []
+  },
+  {
+    "name": "upper case format",
+    "manifest": "{\"format\":\"textanchor-review\",\"version\":1,\"FORMAT\":\"textanchor-review\"}",
+    "comments": "{\"comments\":[]}",
+    "error": "",
+    "result": []
+  },
+  {
     "name": "slash and combining mark",
     "manifest": "",
     "comments": "{\"comments\":[]}",

@@ -132,6 +132,9 @@ extension ReviewBundle {
             comments[i].body = ""
             comments[i].isResolved = false
             comments[i].anchor = nil
+            // Fields from other tools may hold content too; a tombstone
+            // keeps none. Go keeps them.
+            comments[i].extra = RawFields()
             comments[i].touch()
         }
     }

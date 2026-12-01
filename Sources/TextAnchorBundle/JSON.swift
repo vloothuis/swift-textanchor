@@ -13,9 +13,10 @@
 /// - Keys are compared byte by byte, not by canonical equivalence.
 ///
 /// One difference remains: Go matches struct fields without regard to case,
-/// so it reads `"ID"` as `id`. This reader matches keys exactly, so such a
-/// file fails here with a missing field. No writer of the format produces
-/// one.
+/// so it reads `"Body"` as `body`. This reader rejects a key that matches a
+/// known field only that way. Keeping it as an unknown field would let one
+/// file say different things to Go and to this package. No writer of the
+/// format produces such a key.
 indirect enum JSONValue: Sendable, Equatable {
     case object([JSONMember])
     case array([JSONValue])
@@ -191,6 +192,9 @@ struct JSONParser {
             skipSpace()
             let start = p
             let known = shape.first { $0.0.utf8.elementsEqual(key.utf8) }?.1
+            if known == nil, let field = shape.first(where: { Self.foldsEqual(key, $0.0) })?.0 {
+                throw JSONError("key \(quoted(key)) matches \(quoted(field)) only without regard to case")
+            }
             let value = try value(depth: depth + 1, shape: known)
             members.append(JSONMember(key: key, value: value, raw: bytes[start..<p]))
             skipSpace()
@@ -198,6 +202,28 @@ struct JSONParser {
             if bytes[p] == UInt8(ascii: ",") { p += 1; continue }
             if bytes[p] == UInt8(ascii: "}") { p += 1; return .object(members) }
             throw JSONError("invalid character after object key:value pair")
+        }
+    }
+
+    /// Whether `key` matches the ASCII field name `field` as Go matches
+    /// struct fields: ASCII letters without regard to case, and U+212A
+    /// KELVIN SIGN and U+017F LATIN SMALL LETTER LONG S as `k` and `s`.
+    static func foldsEqual(_ key: String, _ field: String) -> Bool {
+        var a = key.unicodeScalars.makeIterator()
+        var b = field.unicodeScalars.makeIterator()
+        while true {
+            switch (a.next(), b.next()) {
+            case (nil, nil): return true
+            case (let x?, let y?):
+                let folded: Unicode.Scalar = switch x.value {
+                case 0x212A: "k"
+                case 0x17F: "s"
+                case 0x41...0x5A: Unicode.Scalar(x.value + 0x20)!
+                default: x
+                }
+                guard folded == y else { return false }
+            default: return false
+            }
         }
     }
 
