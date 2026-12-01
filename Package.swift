@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "TextAnchor", targets: ["TextAnchor"]),
         .library(name: "QuoteFind", targets: ["QuoteFind"]),
+        .library(name: "TextAnchorBundle", targets: ["TextAnchorBundle"]),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-markdown.git", from: "0.6.0"),
@@ -20,7 +21,9 @@ let package = Package(
                 .product(name: "Markdown", package: "swift-markdown"),
             ]
         ),
+        .target(name: "TextAnchorBundle", dependencies: ["TextAnchor"]),
         .testTarget(name: "TextAnchorTests", dependencies: ["TextAnchor"], resources: [.copy("Fixtures")]),
         .testTarget(name: "QuoteFindTests", dependencies: ["QuoteFind", "TextAnchor"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "TextAnchorBundleTests", dependencies: ["TextAnchorBundle", "TextAnchor"], resources: [.copy("Fixtures")]),
     ]
 )
