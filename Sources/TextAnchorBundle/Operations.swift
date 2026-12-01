@@ -3,7 +3,10 @@ import TextAnchor
 /// What happened to one comment's anchor when the document changed.
 public struct Relocation: Sendable {
     public var commentID: String
-    public var resolution: Resolution
+    /// Where the anchor resolved in the new document, or nil when it was not
+    /// checked, because the work for one change reached
+    /// `ReviewBundle.maxRelocationWork`.
+    public var resolution: Resolution?
     /// Whether the anchor was replaced by one made from the new document.
     public var isReanchored: Bool
 }
@@ -139,9 +142,17 @@ extension ReviewBundle {
         }
     }
 
+    /// The most document bytes that one change searches to re-anchor
+    /// threads. Each thread searches the whole document, so a bundle with
+    /// many threads and a large document could otherwise take hours. Threads
+    /// past the limit keep their anchor, and their `Relocation` has no
+    /// resolution. The Go package has no such limit.
+    public static let maxRelocationWork = 64 << 20
+
     /// Replaces the document, and re-anchors every live thread whose quote
     /// it finds unchanged, or changed with a confidence of at least
-    /// `reanchorConfidence`. Other threads keep their anchor.
+    /// `reanchorConfidence`. Other threads keep their anchor. The work is
+    /// limited by `maxRelocationWork`.
     @discardableResult
     public mutating func setDocument(_ text: String) -> [Relocation] {
         let text = Self.normalize(text)
@@ -152,13 +163,21 @@ extension ReviewBundle {
     }
 
     /// Re-anchors the comments with these ids in `text`.
-    static func relocate(_ comments: inout [ReviewComment], ids: Set<String>, in text: String) -> [Relocation] {
+    static func relocate(_ comments: inout [ReviewComment], ids: Set<String>, in text: String,
+                         work: Int = maxRelocationWork) -> [Relocation] {
         let indices = comments.indices.filter { ids.contains(comments[$0].id) && comments[$0].anchor != nil }
         let prepared = AnchorDocument(text)
         let bytes = Array(text.utf8)
         var out: [Relocation] = []
+        var left = work
         for i in indices {
             let anchor = comments[i].anchor!
+            let cost = max(bytes.count, 1)
+            guard left >= cost else {
+                out.append(Relocation(commentID: comments[i].id, resolution: nil, isReanchored: false))
+                continue
+            }
+            left -= cost
             let resolution = prepared.resolve(anchor)
             var relocation = Relocation(commentID: comments[i].id, resolution: resolution, isReanchored: false)
             defer { out.append(relocation) }

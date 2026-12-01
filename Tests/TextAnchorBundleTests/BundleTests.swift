@@ -154,6 +154,38 @@ func expectError(_ want: String, _ body: () throws -> Void, sourceLocation: Sour
         #expect(ReviewTime(rfc3339: ReviewTime.change(after: last).rfc3339) == .latest)
     }
 
+    @Test func limitsFields() throws {
+        // Unknown members of the top-level object, and repeated known ones
+        // in a comment, both count.
+        let tiny = String(repeating: #""a":0,"#, count: JSONParser.maxMembers) + #""comments":[]"#
+        expectError("fields; the limit is") { _ = try read(zipOf(good("{" + tiny + "}"))) }
+        let repeated = #"{"comments":[{"id":"a",""# + String(repeating: #"body":"b",""#, count: JSONParser.maxMembers) + #"author":"x"}]}"#
+        expectError("fields; the limit is") { _ = try read(zipOf(good(repeated))) }
+        let fits = String(repeating: #""a":0,"#, count: JSONParser.maxMembers - 1) + #""comments":[]"#
+        _ = try read(zipOf(good("{" + fits + "}")))
+    }
+
+    /// Peak memory for the worst comments.json within the limits. Run alone,
+    /// with MEASURE=1, so other tests do not raise the peak.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MEASURE"] != nil))
+    func measuresWorstCaseMemory() throws {
+        let fields = String(repeating: #""a":0,"#, count: JSONParser.maxMembers - 1) + #""comments":[]"#
+        let data = zipOf(good("{" + fields + "}"))
+        #if os(Linux)
+        let who = RUSAGE_SELF.rawValue
+        #else
+        let who = RUSAGE_SELF
+        #endif
+        var usage = rusage()
+        getrusage(who, &usage)
+        let before = usage.ru_maxrss
+        let start = ContinuousClock.now
+        _ = try read(data)
+        let elapsed = ContinuousClock.now - start
+        getrusage(who, &usage)
+        print("peak memory grew by \(usage.ru_maxrss - before) (bytes on macOS, KiB on Linux) in \(elapsed)")
+    }
+
     @Test func skipsUnknownValuesWithoutBuildingThem() throws {
         // A deep unknown value with a large leaf: the parser keeps its bytes
         // once, not once per level.
@@ -163,6 +195,33 @@ func expectError(_ want: String, _ body: () throws -> Void, sourceLocation: Sour
         let b = try read(zipOf(good(comments)))
         #expect(b.fileExtra.fields.map(\.raw.count) == [deep.utf8.count])
         #expect(try roundTrip(b).fileExtra == b.fileExtra)
+    }
+
+    /// A bundle with the most threads, re-anchored in a document of 1 MiB:
+    /// the work limit stops after 64 threads. In a release build this takes
+    /// under a second; in a debug build about 35 seconds.
+    @Test func limitsRelocationWork() throws {
+        let sentence = "The library supports every platform that Go targets, and anchors may drift. "
+        let text = String(repeating: sentence, count: (1 << 20) / sentence.utf8.count)
+        var b = ReviewBundle(document: "start")
+        for i in 0..<ReviewBundle.maxComments {
+            b.comments.append(ReviewComment(id: "c\(i)", author: "x", created: .now(), body: "b",
+                                            anchor: Anchor(quote: "anchors may drift \(i)", prefix: "", suffix: "",
+                                                           containingSentence: "", headingContext: "", paragraphIndex: -1)))
+        }
+        let start = ContinuousClock.now
+        let relocations = b.setDocument(text)
+        let elapsed = ContinuousClock.now - start
+        let checked = relocations.filter { $0.resolution != nil }.count
+        #expect(relocations.count == ReviewBundle.maxComments)
+        #expect(checked == ReviewBundle.maxRelocationWork / text.utf8.count)
+        print("relocated \(checked) of \(relocations.count) threads in a \(text.utf8.count)-byte document in \(elapsed)")
+        #expect(elapsed < .seconds(120))
+
+        // A small budget checks only the threads it can pay for.
+        var comments = b.comments
+        let few = ReviewBundle.relocate(&comments, ids: ["c0", "c1", "c2"], in: text, work: 2 * text.utf8.count)
+        #expect(few.map { $0.resolution != nil } == [true, true, false])
     }
 
     @Test func limitsEntries() {

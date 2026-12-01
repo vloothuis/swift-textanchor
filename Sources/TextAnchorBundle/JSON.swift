@@ -131,6 +131,13 @@ struct JSONParser {
     /// not reach the stack.
     static let maxDepth = 10_000
 
+    /// The most object members that one parse builds. Each costs a few
+    /// hundred bytes, so a file of tiny members could otherwise take 30
+    /// times its size in memory. The largest valid bundle needs about
+    /// 150,000: 10,000 comments with 15 known fields. Go has no such limit.
+    static let maxMembers = 300_000
+    private var memberCount = 0
+
     private let bytes: [UInt8]
     private var p = 0
 
@@ -190,6 +197,8 @@ struct JSONParser {
             guard p < bytes.count, bytes[p] == UInt8(ascii: ":") else { throw JSONError("invalid character after object key") }
             p += 1
             skipSpace()
+            memberCount += 1
+            guard memberCount <= Self.maxMembers else { throw JSONError("more than \(Self.maxMembers) fields; the limit is \(Self.maxMembers)") }
             let start = p
             let known = shape.first { $0.0.utf8.elementsEqual(key.utf8) }?.1
             if known == nil, let field = shape.first(where: { Self.foldsEqual(key, $0.0) })?.0 {
@@ -448,7 +457,8 @@ struct JSONWriter {
             case "\r": raw(Array("\\r".utf8))
             case "\t": raw(Array("\\t".utf8))
             // Go escapes these three for HTML, and the line separators for
-            // JavaScript; the output then matches Go's byte for byte.
+            // JavaScript, so known fields match Go's output byte for byte.
+            // Unknown fields are written as they were read.
             case "<", ">", "&", "\u{2028}", "\u{2029}":
                 raw(Array(hexEscape(scalar.value).utf8))
             default:

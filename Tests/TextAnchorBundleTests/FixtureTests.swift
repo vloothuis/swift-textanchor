@@ -139,7 +139,7 @@ func fixture(_ name: String) throws -> Data {
             for quote in c.quotes { try add(&b, quote, quote) }
             let relocations = b.setDocument(c.edited)
             #expect(relocations.map(\.isReanchored) == c.reanchored, "\(c.name)")
-            #expect(relocations.map(\.resolution.isOrphaned) == c.orphaned, "\(c.name)")
+            #expect(relocations.map { $0.resolution?.isOrphaned ?? true } == c.orphaned, "\(c.name)")
             for (got, want) in zip(b.comments, c.after) {
                 // Go cuts the prefix and suffix at a byte, Swift at the
                 // character before it; compare the rest.
