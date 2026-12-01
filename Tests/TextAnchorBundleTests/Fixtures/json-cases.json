@@ -643,6 +643,63 @@
     ]
   },
   {
+    "name": "dotless i in key",
+    "manifest": "",
+    "comments": "{\"comments\":[{\"id\":\"a\",\"author\":\"x\",\"created\":\"2026-01-01T00:00:00Z\",\"body\":\"b\",\"\\u0131d\":\"b\",\"anchor\":{\"quote\":\"q\"}}]}",
+    "error": "",
+    "result": [
+      {
+        "id": "a",
+        "parent": "",
+        "author": "x",
+        "created": "2026-01-01T00:00:00Z",
+        "updated": "",
+        "body": "b",
+        "resolved": false,
+        "deleted": false,
+        "quote": "q",
+        "prefix": "",
+        "suffix": "",
+        "containing_sentence": "",
+        "heading_context": "",
+        "paragraph_index": -1,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "dotted capital i in anchor key",
+    "manifest": "",
+    "comments": "{\"comments\":[{\"id\":\"a\",\"author\":\"x\",\"created\":\"2026-01-01T00:00:00Z\",\"body\":\"b\",\"anchor\":{\"quote\":\"q\",\"paragraph_\\u0130ndex\":2}}]}",
+    "error": "",
+    "result": [
+      {
+        "id": "a",
+        "parent": "",
+        "author": "x",
+        "created": "2026-01-01T00:00:00Z",
+        "updated": "",
+        "body": "b",
+        "resolved": false,
+        "deleted": false,
+        "quote": "q",
+        "prefix": "",
+        "suffix": "",
+        "containing_sentence": "",
+        "heading_context": "",
+        "paragraph_index": -1,
+        "has_anchor": true
+      }
+    ]
+  },
+  {
+    "name": "kelvin sign in key",
+    "manifest": "",
+    "comments": "{\"\\u212aomments\":[],\"comments\":[]}",
+    "error": "",
+    "result": []
+  },
+  {
     "name": "upper case comments",
     "manifest": "",
     "comments": "{\"comments\":[],\"Comments\":[]}",

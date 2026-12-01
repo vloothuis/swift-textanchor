@@ -206,8 +206,10 @@ struct JSONParser {
     }
 
     /// Whether `key` matches the ASCII field name `field` as Go matches
-    /// struct fields: ASCII letters without regard to case, and U+212A
-    /// KELVIN SIGN and U+017F LATIN SMALL LETTER LONG S as `k` and `s`.
+    /// struct fields: ASCII letters without regard to case, and the only
+    /// other scalars that `ToUpper(ToLower(r))` maps into ASCII: U+0130 and
+    /// U+0131 as `i`, U+017F as `s`, and U+212A as `k`. Go 1.26 matches
+    /// only the last two; all four are rejected, whichever Go reads the file.
     static func foldsEqual(_ key: String, _ field: String) -> Bool {
         var a = key.unicodeScalars.makeIterator()
         var b = field.unicodeScalars.makeIterator()
@@ -216,8 +218,9 @@ struct JSONParser {
             case (nil, nil): return true
             case (let x?, let y?):
                 let folded: Unicode.Scalar = switch x.value {
-                case 0x212A: "k"
+                case 0x130, 0x131: "i"
                 case 0x17F: "s"
+                case 0x212A: "k"
                 case 0x41...0x5A: Unicode.Scalar(x.value + 0x20)!
                 default: x
                 }

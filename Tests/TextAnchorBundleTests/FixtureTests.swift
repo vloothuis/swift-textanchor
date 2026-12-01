@@ -93,6 +93,8 @@ func fixture(_ name: String) throws -> Data {
         "upper case body": "without regard to case",
         "long s in anchor key": "without regard to case",
         "upper case comments": "without regard to case",
+        "dotless i in key": "without regard to case",
+        "dotted capital i in anchor key": "without regard to case",
         "upper case format": "without regard to case",
     ]
 
